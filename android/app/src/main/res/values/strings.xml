@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PhoneBridge</string>
+
+    <string name="status_idle">Not connected</string>
+    <string name="status_connecting">Connecting</string>
+    <string name="status_playing">Playing</string>
+    <string name="status_reconnecting">Reconnecting</string>
+
+    <string name="speaker_idle">Ready to connect</string>
+    <string name="speaker_connecting">Connecting to the PC…</string>
+    <string name="speaker_reconnecting">Reconnecting to the PC…</string>
+    <string name="issue_connect_failed">PC not found. Check your Wi-Fi.</string>
+    <string name="issue_no_data">The PC stopped sending audio. Reconnecting…</string>
+    <string name="issue_peer_closed">The PC closed the connection.</string>
+    <string name="issue_protocol">That device doesn’t use PhoneBridge. Check the address.</string>
+    <string name="issue_other">Something went wrong with the connection.</string>
+    <string name="error_invalid_address">Check the IP and the port.</string>
+
+    <string name="action_connect">Connect</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_close">Close</string>
+    <string name="action_back">Back</string>
+
+    <string name="cat_all">All</string>
+    <string name="cat_audio">Audio</string>
+    <string name="cat_image">Image</string>
+    <string name="cat_control">Control</string>
+    <string name="tool_speaker">Speaker</string>
+    <string name="tool_mic">Microphone</string>
+    <string name="tool_camera">Camera</string>
+    <string name="tool_screen">Screen</string>
+    <string name="tool_keyboard">Keyboard</string>
+    <string name="tool_morse">Morse</string>
+    <string name="tool_remote">Remote</string>
+    <string name="tool_soon">Coming soon</string>
+    <string name="your_tools">Your tools</string>
+    <string name="tools_empty">There are no tools in this category.</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_devices">Devices</string>
+    <string name="nav_more">More</string>
+
+    <string name="my_pc">My PC</string>
+    <string name="devices_title">Devices</string>
+    <string name="host_label">PC IP (or 127.0.0.1 over USB)</string>
+    <string name="port_label">Port</string>
+    <string name="devices_hint_wifi">Wi-Fi: type the local IP shown in Windows.</string>
+    <string name="devices_hint_usb">USB: run adb reverse tcp:48123 tcp:48123 and use 127.0.0.1.</string>
+    <string name="usb_connect">Connect by USB</string>
+
+    <string name="sheet_device">Device</string>
+    <string name="sheet_connection">Connection</string>
+    <string name="over_wifi">Over Wi-Fi</string>
+    <string name="over_usb">Over USB</string>
+    <string name="prefs">Preferences</string>
+    <string name="appearance">Appearance</string>
+    <string name="language">Language</string>
+    <string name="theme_system">Auto</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="help">Help</string>
+    <string name="how_to">How to connect your phone</string>
+    <string name="how_to_body">1. Open PhoneBridge on the PC and press “Start streaming”.\n2. With Wi-Fi: put the phone on the same network and type the address the PC shows.\n3. Without Wi-Fi: plug in the USB cable and use “Connect by USB”.\n4. Press “Connect” on the speaker.</string>
+    <string name="see_all_tools">See all tools</string>
+
+    <string name="speaker_detail_body">Your PC’s audio plays on this phone.</string>
+    <string name="delay_approx">Approximate delay: %1$d ms</string>
+    <string name="delay_unknown">Delay: not measured yet</string>
+    <string name="volume">App volume</string>
+    <string name="volume_value">%1$d %%</string>
+    <string name="volume_hint">Independent from the phone’s volume.</string>
+    <string name="tech_details">Technical details</string>
+    <string name="tech_delay">Estimated delay</string>
+    <string name="tech_rtt">Round trip (RTT)</string>
+    <string name="tech_buffer">Buffered audio</string>
+    <string name="tech_lost">Lost packets</string>
+    <string name="tech_skipped">Skipped packets</string>
+    <string name="tech_cuts">Audio dropouts</string>
+    <string name="tech_reconnects">Reconnections</string>
+    <string name="tech_none">—</string>
+    <string name="value_ms">%1$d ms</string>
+    <string name="value_rtt">%1$d ms · p95 %2$d ms</string>
+</resources>

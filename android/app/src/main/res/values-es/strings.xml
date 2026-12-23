@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Idioma base: español. Las demás traducciones están en values-en, values-pt, values-fr y values-de
+     y deben tener exactamente las mismas claves (lo comprueba StringsTest). -->
+<resources>
+    <string name="app_name">PhoneBridge</string>
+
+    <!-- Estado de la conexión (píldora de la cabecera) -->
+    <string name="status_idle">Sin conexión</string>
+    <string name="status_connecting">Conectando</string>
+    <string name="status_playing">Sonando</string>
+    <string name="status_reconnecting">Reconectando</string>
+
+    <!-- Frase de estado de la bocina -->
+    <string name="speaker_idle">Lista para conectar</string>
+    <string name="speaker_connecting">Conectando con el PC…</string>
+    <string name="speaker_reconnecting">Reconectando con el PC…</string>
+    <string name="issue_connect_failed">No se encontró el PC. Revisa el Wi-Fi.</string>
+    <string name="issue_no_data">El PC dejó de enviar audio. Reconectando…</string>
+    <string name="issue_peer_closed">El PC cerró la conexión.</string>
+    <string name="issue_protocol">Ese equipo no usa PhoneBridge. Revisa la dirección.</string>
+    <string name="issue_other">Algo falló en la conexión.</string>
+    <string name="error_invalid_address">Revisa la IP y el puerto.</string>
+
+    <!-- Acciones -->
+    <string name="action_connect">Conectar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_stop">Detener</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_back">Volver</string>
+
+    <!-- Categorías y herramientas -->
+    <string name="cat_all">Todas</string>
+    <string name="cat_audio">Audio</string>
+    <string name="cat_image">Imagen</string>
+    <string name="cat_control">Control</string>
+    <string name="tool_speaker">Bocina</string>
+    <string name="tool_mic">Micrófono</string>
+    <string name="tool_camera">Cámara</string>
+    <string name="tool_screen">Pantalla</string>
+    <string name="tool_keyboard">Teclado</string>
+    <string name="tool_morse">Morse</string>
+    <string name="tool_remote">Mando</string>
+    <string name="tool_soon">Próximamente</string>
+    <string name="your_tools">Tus herramientas</string>
+    <string name="tools_empty">No hay herramientas en esta categoría.</string>
+
+    <!-- Navegación -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_tools">Herramientas</string>
+    <string name="nav_devices">Dispositivos</string>
+    <string name="nav_more">Más</string>
+
+    <!-- Pantalla Dispositivos -->
+    <string name="my_pc">Mi PC</string>
+    <string name="devices_title">Dispositivos</string>
+    <string name="host_label">IP del PC (o 127.0.0.1 por USB)</string>
+    <string name="port_label">Puerto</string>
+    <string name="devices_hint_wifi">Wi-Fi: escribe la IP local que aparece en Windows.</string>
+    <string name="devices_hint_usb">USB: ejecuta adb reverse tcp:48123 tcp:48123 y usa 127.0.0.1.</string>
+    <string name="usb_connect">Conectar por USB</string>
+
+    <!-- Hoja «Más» -->
+    <string name="sheet_device">Dispositivo</string>
+    <string name="sheet_connection">Conexión</string>
+    <string name="over_wifi">Por Wi-Fi</string>
+    <string name="over_usb">Por USB</string>
+    <string name="prefs">Preferencias</string>
+    <string name="appearance">Apariencia</string>
+    <string name="language">Idioma</string>
+    <string name="theme_system">Auto</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="help">Ayuda</string>
+    <string name="how_to">Cómo conectar el teléfono</string>
+    <string name="how_to_body">1. Abre PhoneBridge en el PC y pulsa «Iniciar transmisión».\n2. Con Wi-Fi: pon el teléfono en la misma red y escribe la dirección que muestra el PC.\n3. Sin Wi-Fi: conecta el cable USB y usa la opción «Conectar por USB».\n4. Pulsa «Conectar» en la bocina.</string>
+    <string name="see_all_tools">Ver todas las herramientas</string>
+
+    <!-- Detalle de la bocina -->
+    <string name="speaker_detail_body">El audio del PC suena en este teléfono.</string>
+    <string name="delay_approx">Retraso aproximado: %1$d ms</string>
+    <string name="delay_unknown">Retraso: aún sin medir</string>
+    <string name="volume">Volumen de la app</string>
+    <string name="volume_value">%1$d %%</string>
+    <string name="volume_hint">Es independiente del volumen del teléfono.</string>
+    <string name="tech_details">Detalles técnicos</string>
+    <string name="tech_delay">Retraso estimado</string>
+    <string name="tech_rtt">Ida y vuelta (RTT)</string>
+    <string name="tech_buffer">Audio en espera</string>
+    <string name="tech_lost">Paquetes perdidos</string>
+    <string name="tech_skipped">Paquetes saltados</string>
+    <string name="tech_cuts">Cortes de audio</string>
+    <string name="tech_reconnects">Reconexiones</string>
+    <string name="tech_none">—</string>
+    <string name="value_ms">%1$d ms</string>
+    <string name="value_rtt">%1$d ms · p95 %2$d ms</string>
+</resources>

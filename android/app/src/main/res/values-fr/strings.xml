@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PhoneBridge</string>
+
+    <string name="status_idle">Non connecté</string>
+    <string name="status_connecting">Connexion</string>
+    <string name="status_playing">Lecture</string>
+    <string name="status_reconnecting">Reconnexion</string>
+
+    <string name="speaker_idle">Prête à se connecter</string>
+    <string name="speaker_connecting">Connexion au PC…</string>
+    <string name="speaker_reconnecting">Reconnexion au PC…</string>
+    <string name="issue_connect_failed">PC introuvable. Vérifiez le Wi-Fi.</string>
+    <string name="issue_no_data">Le PC n’envoie plus de son. Reconnexion…</string>
+    <string name="issue_peer_closed">Le PC a fermé la connexion.</string>
+    <string name="issue_protocol">Cet appareil n’utilise pas PhoneBridge. Vérifiez l’adresse.</string>
+    <string name="issue_other">Un problème est survenu avec la connexion.</string>
+    <string name="error_invalid_address">Vérifiez l’IP et le port.</string>
+
+    <string name="action_connect">Connecter</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_stop">Arrêter</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_back">Retour</string>
+
+    <string name="cat_all">Toutes</string>
+    <string name="cat_audio">Audio</string>
+    <string name="cat_image">Image</string>
+    <string name="cat_control">Contrôle</string>
+    <string name="tool_speaker">Haut-parleur</string>
+    <string name="tool_mic">Microphone</string>
+    <string name="tool_camera">Caméra</string>
+    <string name="tool_screen">Écran</string>
+    <string name="tool_keyboard">Clavier</string>
+    <string name="tool_morse">Morse</string>
+    <string name="tool_remote">Manette</string>
+    <string name="tool_soon">Bientôt</string>
+    <string name="your_tools">Vos outils</string>
+    <string name="tools_empty">Aucun outil dans cette catégorie.</string>
+
+    <string name="nav_home">Accueil</string>
+    <string name="nav_tools">Outils</string>
+    <string name="nav_devices">Appareils</string>
+    <string name="nav_more">Plus</string>
+
+    <string name="my_pc">Mon PC</string>
+    <string name="devices_title">Appareils</string>
+    <string name="host_label">IP du PC (ou 127.0.0.1 par USB)</string>
+    <string name="port_label">Port</string>
+    <string name="devices_hint_wifi">Wi-Fi : saisissez l’IP locale affichée dans Windows.</string>
+    <string name="devices_hint_usb">USB : lancez adb reverse tcp:48123 tcp:48123 et utilisez 127.0.0.1.</string>
+    <string name="usb_connect">Connecter par USB</string>
+
+    <string name="sheet_device">Appareil</string>
+    <string name="sheet_connection">Connexion</string>
+    <string name="over_wifi">Par Wi-Fi</string>
+    <string name="over_usb">Par USB</string>
+    <string name="prefs">Préférences</string>
+    <string name="appearance">Apparence</string>
+    <string name="language">Langue</string>
+    <string name="theme_system">Auto</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="help">Aide</string>
+    <string name="how_to">Comment connecter le téléphone</string>
+    <string name="how_to_body">1. Ouvrez PhoneBridge sur le PC et appuyez sur « Démarrer la diffusion ».\n2. Avec le Wi-Fi : mettez le téléphone sur le même réseau et saisissez l’adresse affichée par le PC.\n3. Sans Wi-Fi : branchez le câble USB et utilisez « Connecter par USB ».\n4. Appuyez sur « Connecter » dans le haut-parleur.</string>
+    <string name="see_all_tools">Voir tous les outils</string>
+
+    <string name="speaker_detail_body">Le son du PC passe sur ce téléphone.</string>
+    <string name="delay_approx">Délai approximatif : %1$d ms</string>
+    <string name="delay_unknown">Délai : pas encore mesuré</string>
+    <string name="volume">Volume de l’app</string>
+    <string name="volume_value">%1$d %%</string>
+    <string name="volume_hint">Indépendant du volume du téléphone.</string>
+    <string name="tech_details">Détails techniques</string>
+    <string name="tech_delay">Délai estimé</string>
+    <string name="tech_rtt">Aller-retour (RTT)</string>
+    <string name="tech_buffer">Audio en attente</string>
+    <string name="tech_lost">Paquets perdus</string>
+    <string name="tech_skipped">Paquets ignorés</string>
+    <string name="tech_cuts">Coupures audio</string>
+    <string name="tech_reconnects">Reconnexions</string>
+    <string name="tech_none">—</string>
+    <string name="value_ms">%1$d ms</string>
+    <string name="value_rtt">%1$d ms · p95 %2$d ms</string>
+</resources>

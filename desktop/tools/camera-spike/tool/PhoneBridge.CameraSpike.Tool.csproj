@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>NU1701</NoWarn>
+    <RootNamespace>PhoneBridge.CameraSpike</RootNamespace>
+    <AssemblyName>camera-spike</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="DirectN" Version="1.18.0" />
+    <!-- El patrón es el mismo código que usa la fuente de medios: así la autoprueba prueba lo que se emite. -->
+    <Compile Include="..\source\TestPattern.cs" Link="TestPattern.cs" />
+    <Compile Include="..\source\Ids.cs" Link="Ids.cs" />
+    <!-- La fuente se compila antes y sus archivos viajan junto a la herramienta (carpeta source-files). -->
+    <ProjectReference Include="..\source\PhoneBridge.CameraSpike.Source.csproj" ReferenceOutputAssembly="false" />
+    <None Include="..\source\bin\$(Configuration)\net8.0-windows\**\*"
+          Link="source-files\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

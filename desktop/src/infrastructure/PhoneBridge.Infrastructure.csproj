@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Adaptadores: WASAPI/NAudio, TCP, red local. Implementa los puertos de application. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PhoneBridge.Infrastructure</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\application\PhoneBridge.Application.csproj" />
+    <ProjectReference Include="..\domain\PhoneBridge.Domain.csproj" />
+  </ItemGroup>
+</Project>

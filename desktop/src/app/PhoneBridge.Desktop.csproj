@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Raíz de composición + interfaz WPF. Único proyecto que conoce todas las capas. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- adb de Google (INI-05): se copia junto al ejecutable, carpeta «adb». Origen y hashes: docs/licenses/adb-platform-tools.md -->
+    <None Include="..\..\third_party\adb\*" Link="adb\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\domain\PhoneBridge.Domain.csproj" />
+    <ProjectReference Include="..\application\PhoneBridge.Application.csproj" />
+    <ProjectReference Include="..\infrastructure\PhoneBridge.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

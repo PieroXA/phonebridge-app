@@ -1,0 +1,24 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Iconos de línea en cuadrícula 24 (vectoriales, sin imágenes). Los arcos llevan las banderas separadas. -->
+  <Geometry x:Key="Icon_home">M4 11l8-7 8 7v9h-5v-6H9v6H4z</Geometry>
+  <Geometry x:Key="Icon_features">M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z</Geometry>
+  <Geometry x:Key="Icon_settings">M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0zM6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0z</Geometry>
+  <Geometry x:Key="Icon_speaker">M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6</Geometry>
+  <Geometry x:Key="Icon_mic">M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3</Geometry>
+  <Geometry x:Key="Icon_camera">M4 8h3l2-3h6l2 3h3v11H4zM8.5 13a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0z</Geometry>
+  <Geometry x:Key="Icon_screen">M3 5h18v11H3zM8 20h8M12 16v4</Geometry>
+  <Geometry x:Key="Icon_keyboard">M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M18 10h.01M7 14h10</Geometry>
+  <Geometry x:Key="Icon_morse">M3 12h4M10 12h.01M13 12h8</Geometry>
+  <Geometry x:Key="Icon_remote">M7 7h10a5 5 0 0 1 5 5v1a3 3 0 0 1-5.4 1.8L15 13H9l-1.6 1.8A3 3 0 0 1 2 13v-1a5 5 0 0 1 5-5zM8 10v3M6.5 11.5h3M16 10.5h.01M18 12.5h.01</Geometry>
+  <Geometry x:Key="Icon_check">M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0zM8 12.5l2.5 2.5L16 9.5</Geometry>
+  <Geometry x:Key="Icon_clock">M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0zM12 7v5l3 2</Geometry>
+  <Geometry x:Key="Icon_alert">M12 4l9 16H3zM12 10v4M12 17.5v.01</Geometry>
+  <Geometry x:Key="Icon_down">M6 9l6 6 6-6</Geometry>
+  <Geometry x:Key="Icon_usb">M12 3v13M10 18.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0zM12 9l4-2.5V4M12 12l-4-2.5</Geometry>
+  <Geometry x:Key="Icon_copy">M8 8h11v12H8zM5 16V4h11</Geometry>
+  <Geometry x:Key="Icon_win_min">M5 12h14</Geometry>
+  <Geometry x:Key="Icon_win_max">M5 5h14v14H5z</Geometry>
+  <Geometry x:Key="Icon_win_restore">M8 8V5h11v11h-3M5 8h11v11H5z</Geometry>
+  <Geometry x:Key="Icon_win_close">M6 6l12 12M18 6L6 18</Geometry>
+</ResourceDictionary>
