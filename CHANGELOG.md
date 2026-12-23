@@ -8,6 +8,17 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiona
 INI-05 (conexión USB automática) e INI-06 (micrófono). La versión (`0.4.0`, y `0.5.0` para el micrófono) se fija al
 cerrar cada iniciativa.
 
+### Añadido (firma de código, INI-07)
+- El código pasa a ser **público bajo licencia MIT** (repositorio nuevo con historial limpio) para poder pedir firma
+  gratuita a SignPath Foundation.
+- `CODE_SIGNING_POLICY.md`, `docs/firma-de-codigo.md` (qué binarios hay que firmar, medido con `dotnet publish` y
+  `Get-AuthenticodeSignature`) y el flujo `build-unsigned` que publica los binarios sin firmar como artefactos.
+- **Conocido:** los binarios **siguen sin firmar**, incluidas las DLL de NAudio y DirectN; hasta firmarlos, Smart App
+  Control puede bloquearlos. Está pendiente la solicitud a SignPath y saber si firman DLL de terceros.
+
+### Corregido
+- La fuente de la cámara virtual fija `DirectN` en la versión `1.18.0` (antes `*`), como ya hacía la herramienta.
+
 ### Añadido (INI-06, PR 1: protocolo v3)
 - **Protocolo v3** (cambio de contrato aprobado el 2026-12-12): el saludo de 12 bytes pasa a poder declarar la **función**
   de la conexión en el byte 7 (antes «reservado»): `0` bocina, `1` micrófono. La bocina no cambia (el servidor sigue
