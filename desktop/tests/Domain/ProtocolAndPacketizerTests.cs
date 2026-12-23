@@ -155,6 +155,106 @@ public class ProtocolAndPacketizerTests
         Assert.InRange(StreamProtocol.LegacyClientGraceMs, 100, 500);
     }
 
+    // Bytes de referencia idénticos a los de las pruebas de Kotlin (cámara, v4).
+    private static readonly byte[] CameraHelloGolden =
+    {
+        0x50, 0x43, 0x53, 0x50, 0x04, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, // "PCSP", v4, sin audio, función 2
+        0x01, 0x00, 0x80, 0x07, 0x38, 0x04, 0x1E, 0x00, 0x20, 0x4E, 0x00, 0x00, // H.264, 1920x1080, 30 fps, 20000 kbps
+    };
+    private static readonly VideoStreamFormat Full = new(VideoCodec.H264, 1920, 1080, 30, 20_000);
+
+    [Fact]
+    public void CameraHello_MatchesTheGoldenBytesSharedWithTheAndroidSide()
+    {
+        Assert.Equal(CameraHelloGolden, StreamProtocol.CreateCameraHello(Full));
+        Assert.True(StreamProtocol.TryReadCameraHello(CameraHelloGolden, out var format));
+        Assert.Equal(Full, format);
+    }
+
+    [Fact]
+    public void CameraHello_IsNotAnAudioHello_SoOldParsersRejectIt()
+    {
+        Assert.True(StreamProtocol.IsCameraHelloPrefix(CameraHelloGolden.AsSpan(0, StreamProtocol.HelloSize)));
+        Assert.False(StreamProtocol.TryReadHello(CameraHelloGolden, out StreamHello _));
+        Assert.False(StreamProtocol.IsCameraHelloPrefix(StreamProtocol.CreateHello(AudioStreamFormat.Default)));
+        Assert.False(StreamProtocol.IsCameraHelloPrefix(
+            StreamProtocol.CreateHello(AudioStreamFormat.Microphone, StreamFunction.Microphone)));
+    }
+
+    [Theory]
+    [InlineData(5, 1)]      // canales de audio distintos de 0
+    [InlineData(6, 16)]     // bits de audio distintos de 0
+    [InlineData(8, 1)]      // frecuencia distinta de 0
+    [InlineData(12, 0)]     // códec 0 no existe
+    [InlineData(12, 2)]     // códec desconocido
+    [InlineData(13, 1)]     // reservado distinto de 0
+    [InlineData(14, 0x81)]  // ancho impar (1921)
+    [InlineData(16, 0x39)]  // alto impar (1081)
+    [InlineData(18, 0)]     // 0 fps
+    [InlineData(19, 0x01)]  // 286 fps
+    public void CameraHello_RejectsEveryInvalidField(int index, byte value)
+    {
+        var bytes = (byte[])CameraHelloGolden.Clone();
+        bytes[index] = value;
+        Assert.False(StreamProtocol.TryReadCameraHello(bytes, out _));
+    }
+
+    [Fact]
+    public void CameraHello_RejectsTruncationBadMagicAndOutOfRangeSizes()
+    {
+        Assert.False(StreamProtocol.TryReadCameraHello(CameraHelloGolden.AsSpan(0, 23), out _));
+        var badMagic = (byte[])CameraHelloGolden.Clone(); badMagic[0] = (byte)'X';
+        Assert.False(StreamProtocol.TryReadCameraHello(badMagic, out _));
+        Assert.False(StreamProtocol.TryReadCameraHello(StreamProtocol.CreateCameraHello(Full with { Width = 8 }), out _));
+        Assert.False(StreamProtocol.TryReadCameraHello(StreamProtocol.CreateCameraHello(Full with { Width = 7682 }), out _));
+        Assert.False(StreamProtocol.TryReadCameraHello(StreamProtocol.CreateCameraHello(Full with { BitrateKbps = 50 }), out _));
+        Assert.False(StreamProtocol.TryReadCameraHello(StreamProtocol.CreateCameraHello(Full with { BitrateKbps = 300_000 }), out _));
+        Assert.True(StreamProtocol.TryReadCameraHello(StreamProtocol.CreateCameraHello(Full with { Width = 3840, Height = 2160, Fps = 60 }), out _));
+    }
+
+    [Fact]
+    public void VideoPacketHeader_AllowsKeyframesBeyondTheAudioLimit()
+    {
+        var buf = new byte[StreamProtocol.PacketHeaderSize];
+        StreamProtocol.WritePacketHeader(buf, 200_000, 7, 1234);
+        Assert.True(StreamProtocol.TryParseVideoPacketHeader(buf, out var h));
+        Assert.Equal(new PacketHeader(200_000, 7, 1234), h);
+        Assert.False(StreamProtocol.TryParsePacketHeader(buf, out _)); // el audio sigue limitado a 64 KiB
+
+        StreamProtocol.WritePacketHeader(buf, StreamProtocol.MaxVideoPayloadBytes, 0, 0);
+        Assert.True(StreamProtocol.TryParseVideoPacketHeader(buf, out _));
+        StreamProtocol.WritePacketHeader(buf, StreamProtocol.MaxVideoPayloadBytes + 1, 0, 0);
+        Assert.False(StreamProtocol.TryParseVideoPacketHeader(buf, out _));
+        StreamProtocol.WritePacketHeader(buf, 0, 0, 0);
+        Assert.False(StreamProtocol.TryParseVideoPacketHeader(buf, out _));
+    }
+
+    [Fact]
+    public void KeyframeRequest_IsOneByteK_AndRejectsOthers()
+    {
+        Assert.Equal(new byte[] { 0x4B }, StreamProtocol.CreateKeyframeRequest());
+        Assert.True(StreamProtocol.TryParseKeyframeRequest(new byte[] { 0x4B }));
+        Assert.False(StreamProtocol.TryParseKeyframeRequest(new byte[] { 0x50 })); // un ping no es una petición
+        Assert.False(StreamProtocol.TryParseKeyframeRequest(ReadOnlySpan<byte>.Empty));
+    }
+
+    [Fact]
+    public void IsH264Keyframe_DetectsIdrAndRejectsOtherFrames()
+    {
+        byte[] sps = { 0, 0, 0, 1, 0x67, 0x42, 0x00, 0x1F }, pps = { 0, 0, 0, 1, 0x68, 0xCE };
+        byte[] idr = { 0, 0, 1, 0x65, 0x88, 0x84 }, delta = { 0, 0, 0, 1, 0x41, 0x9A, 0x24 };
+        byte[] sei = { 0, 0, 1, 0x06, 0x05, 0x01 };
+
+        Assert.True(StreamProtocol.IsH264Keyframe(sps.Concat(pps).Concat(idr).ToArray()));    // SPS+PPS+IDR
+        Assert.True(StreamProtocol.IsH264Keyframe(sei.Concat(idr).ToArray()));                // SEI delante
+        Assert.False(StreamProtocol.IsH264Keyframe(delta));                                    // control negativo: P
+        Assert.False(StreamProtocol.IsH264Keyframe(sps.Concat(pps).ToArray()));                // solo parámetros
+        Assert.False(StreamProtocol.IsH264Keyframe(Array.Empty<byte>()));
+        Assert.False(StreamProtocol.IsH264Keyframe(new byte[] { 0x65, 0x88, 0x84 }));          // sin código de inicio
+        // un 0x65 dentro de los datos de un fotograma delta no es un IDR
+        Assert.False(StreamProtocol.IsH264Keyframe(delta.Concat(new byte[] { 0x65, 0x65 }).ToArray()));
+    }
+
     [Fact]
     public void Ping_RoundTripsAndRejectsGarbage()
     {

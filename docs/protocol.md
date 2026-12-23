@@ -1,7 +1,8 @@
 # Protocolo de transporte
 
-**Versión actual: 3** (formato aprobado 2026-12-12, INI-06). La bocina sigue en v2 (aprobada 2026-12-11, Fase 2a); la
-v3 solo añade la declaración de **función** (ver [Funciones](#funciones-v3)). TCP, puerto `48123`, todo en
+**Versión actual: 4** (cámara, aprobada 2026-12-23, INI-07; ver [Cámara](#cámara-teléfono--pc-v4)). La bocina sigue en
+v2 (aprobada 2026-12-11, Fase 2a); la v3 (formato aprobado 2026-12-12, INI-06) añadió la declaración de **función**
+(ver [Funciones](#funciones-v3)) y el micrófono la usa. TCP, puerto `48123`, todo en
 little-endian, sin cifrado ni autenticación.
 
 Implementaciones que deben mantenerse **idénticas** (hay bytes de referencia compartidos en las pruebas de ambos lados):
@@ -63,6 +64,40 @@ El saludo de 12 bytes de arriba se usa en **ambos sentidos**:
   secuencia de una conexión puede ser cualquiera.
 - **Enlace muerto:** 3 s sin bytes del teléfono terminan la sesión (el teléfono envía sin parar).
 
+### Cámara (teléfono → PC, v4)
+
+Calidad primero: H.264 por hardware del teléfono, a la resolución y fps más altos que soporte. Aprobado el 2026-12-23
+(INI-07). **Solo el dominio está implementado**; la captura (Android) y el servidor (Windows) llegan en los siguientes PR.
+
+- **Saludo de cámara (24 bytes)**, el cliente habla primero y el servidor responde con el mismo si acepta (o cierra):
+
+| Bytes | Campo | Valor |
+|---|---|---|
+| 0–3 | magic | `"PCSP"` |
+| 4 | versión | `4` |
+| 5–6 | canales, bits | `0`, `0` (el audio no aplica) |
+| 7 | función | `2` (cámara) |
+| 8–11 | frecuencia | `0` |
+| 12 | códec | `1` = H.264 Annex B |
+| 13 | reservado | `0` |
+| 14–15 | ancho (u16) | par, 16–7680 |
+| 16–17 | alto (u16) | par, 16–4320 |
+| 18–19 | fotogramas por segundo (u16) | 1–120 |
+| 20–23 | bitrate en kbps (u32) | 100–200000 |
+
+  El servidor lee 12 bytes, reconoce la cabecera de cámara (`"PCSP"`, versión 4, función 2) y lee los 12 de vídeo que
+  faltan. Un saludo con cualquier campo fuera de rango, con audio distinto de 0 o con el reservado distinto de 0 se
+  rechaza. **No es un saludo de audio**: el analizador de audio (v1–v3) lo rechaza, y un servidor v3 cierra la conexión
+  (saludo inválido). La bocina y el micrófono no cambian.
+- **Paquetes de vídeo:** la misma cabecera de 12 bytes (longitud, secuencia +1 por fotograma, marca de tiempo en ms) y
+  un fotograma H.264 completo (Annex B, `00 00 01`) como payload. Longitud 0 o > **4 MiB** termina la sesión.
+- **Fotograma clave:** el receptor lo reconoce por la primera NAL de imagen (tipo 5 = IDR, tipo 1 = no; SPS/PPS/SEI se
+  saltan). Un salto de secuencia obliga a descartar hasta el siguiente IDR.
+- **Petición de fotograma clave (PC → teléfono):** un solo byte `'K'` (`0x4B`). El teléfono responde con un IDR
+  (con SPS/PPS) lo antes posible. El PC la envía al conectar y tras un descarte. Con ella el teléfono puede usar un GOP
+  largo y dedicar el bitrate a la imagen en vez de a fotogramas clave periódicos.
+- **Enlace muerto:** 3 s sin bytes del teléfono terminan la sesión.
+
 *(La cabecera, el silencio sintético, los ping/pong y las invariantes de abajo describen la bocina.)*
 
 ## Tramas del servidor al cliente (continuo)
@@ -116,6 +151,9 @@ Si el servidor recibe bytes que no son un ping válido, cierra la sesión.
 
 ## Historial
 
+- **v4 (2026-12-23):** saludo de cámara de 24 bytes (función 2), paquetes de vídeo de hasta 4 MiB y petición de
+  fotograma clave `'K'`. Solo dominio implementado (INI-07 PR 3). Un saludo v4 no es de audio: los analizadores v1–v3
+  lo rechazan. La bocina sigue en v2 y el micrófono en v3.
 - **v3 (2026-12-12):** el byte 7 del saludo pasa de «reservado» a **función** (0 bocina, 1 micrófono) y el saludo
   puede ir también del cliente al servidor. La bocina sigue hablando v2 sin cambios. Solo el dominio está implementado
   (`StreamHello`, `StreamFunction`); el servidor y los clientes de micrófono llegan en los siguientes PR de INI-06.

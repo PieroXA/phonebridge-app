@@ -8,6 +8,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiona
 INI-05 (conexión USB automática) e INI-06 (micrófono). La versión (`0.4.0`, y `0.5.0` para el micrófono) se fija al
 cerrar cada iniciativa.
 
+### Añadido (INI-07, PR 3: protocolo v4, cámara)
+- **Protocolo v4** (cambio de contrato aprobado el 2026-12-23): saludo de **cámara** de 24 bytes (los 12 de siempre con
+  versión 4, función 2 y audio a 0, más 12 de vídeo: códec H.264, ancho, alto, fps y bitrate en kbps), paquetes de
+  vídeo con la misma cabecera de 12 bytes y límite de 4 MiB (el de audio sigue en 64 KiB), petición de fotograma
+  clave PC → teléfono (1 byte, `'K'`) y detector de IDR en H.264 Annex B. El saludo v4 **no es un saludo de audio**: el
+  analizador de audio lo rechaza, así que la bocina y el micrófono no cambian. Cambiado a la vez en `StreamProtocol.cs`
+  y `StreamProtocol.kt`, con bytes de referencia idénticos. Solo dominio: aún **no hay** captura en Android ni
+  servidor de cámara (el servidor actual rechaza un saludo v4 como «saludo inválido»).
+
 ### Añadido (INI-06, PR 1: protocolo v3)
 - **Protocolo v3** (cambio de contrato aprobado el 2026-12-12): el saludo de 12 bytes pasa a poder declarar la **función**
   de la conexión en el byte 7 (antes «reservado»): `0` bocina, `1` micrófono. La bocina no cambia (el servidor sigue

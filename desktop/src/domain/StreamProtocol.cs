@@ -23,6 +23,16 @@ public enum StreamFunction : byte
 /// <summary>Saludo ya interpretado: formato, versión que habla quien lo envía y función de la conexión.</summary>
 public readonly record struct StreamHello(AudioStreamFormat Format, byte Version, StreamFunction Function);
 
+/// <summary>Códec del vídeo de la cámara (protocolo v4). El byte es el del saludo.</summary>
+public enum VideoCodec : byte
+{
+    /// <summary>H.264 en formato Annex B (códigos de inicio 00 00 01), un fotograma por paquete.</summary>
+    H264 = 1,
+}
+
+/// <summary>Formato del vídeo que declara el teléfono en el saludo de cámara. Ancho y alto pares (requisito de H.264).</summary>
+public readonly record struct VideoStreamFormat(VideoCodec Codec, int Width, int Height, int Fps, int BitrateKbps);
+
 public readonly record struct PacketHeader(int PayloadLength, uint Sequence, uint TimestampMs);
 
 /// <summary>Sondeo de latencia del cliente: el servidor devuelve <see cref="Pong"/> con los mismos valores.</summary>
@@ -71,6 +81,24 @@ public static class StreamProtocol
     public const int HelloSize = 12;
     public const int PacketHeaderSize = 12;
     public const int MaxPayloadBytes = 64 * 1024;
+
+    // --- Cámara (v4, INI-07): teléfono → PC. Ver docs/protocol.md ---
+
+    /// <summary>Versión del saludo de cámara. No es un saludo de audio: <see cref="TryReadHello"/> la rechaza.</summary>
+    public const byte CameraVersion = 4;
+    /// <summary>Valor del byte 7 del saludo de cámara.</summary>
+    public const byte CameraFunctionCode = 2;
+    /// <summary>Saludo de cámara: los 12 bytes de siempre (audio a 0) + 12 bytes de vídeo.</summary>
+    public const int CameraHelloSize = HelloSize + 12;
+    /// <summary>Un fotograma clave de 1080p supera con facilidad los 64 KiB del audio.</summary>
+    public const int MaxVideoPayloadBytes = 4 * 1024 * 1024;
+    /// <summary>PC → teléfono: «envía un fotograma clave (IDR) ya». Un solo byte, sin cuerpo.</summary>
+    public const byte KeyframeRequestMarker = (byte)'K';
+    public const int KeyframeRequestSize = 1;
+
+    private const int MinVideoSide = 16, MaxVideoWidth = 7680, MaxVideoHeight = 4320;
+    private const int MinFps = 1, MaxFps = 120;
+    private const int MinBitrateKbps = 100, MaxBitrateKbps = 200_000;
 
     public const byte PingMarker = (byte)'P';
     public const int PingSize = 9;
@@ -140,12 +168,15 @@ public static class StreamProtocol
     }
 
     /// <summary>Cabecera de una trama de AUDIO (longitud ≥ 1). Las tramas de control se detectan con <see cref="IsControlFrame"/>.</summary>
-    public static bool TryParsePacketHeader(ReadOnlySpan<byte> data, out PacketHeader header)
+    public static bool TryParsePacketHeader(ReadOnlySpan<byte> data, out PacketHeader header) =>
+        TryParseHeader(data, MaxPayloadBytes, out header);
+
+    private static bool TryParseHeader(ReadOnlySpan<byte> data, int maxPayload, out PacketHeader header)
     {
         header = default;
         if (data.Length < PacketHeaderSize) return false;
         uint len = BinaryPrimitives.ReadUInt32LittleEndian(data);
-        if (len == 0 || len > MaxPayloadBytes) return false;
+        if (len == 0 || len > maxPayload) return false;
         header = new PacketHeader((int)len,
             BinaryPrimitives.ReadUInt32LittleEndian(data[4..]),
             BinaryPrimitives.ReadUInt32LittleEndian(data[8..]));
@@ -155,6 +186,79 @@ public static class StreamProtocol
     /// <summary>La cabecera anuncia una trama de control (longitud 0; solo existe desde v2).</summary>
     public static bool IsControlFrame(ReadOnlySpan<byte> header) =>
         header.Length >= PacketHeaderSize && BinaryPrimitives.ReadUInt32LittleEndian(header) == 0;
+
+    /// <summary>
+    /// Saludo de cámara (24 bytes, cliente → servidor y aceptación servidor → cliente):
+    ///   [0..11]  "PCSP", versión 4, canales 0, bits 0, función 2, frecuencia 0 (el audio no aplica)
+    ///   [12]     códec (1 = H.264)        [13]    reservado, 0
+    ///   [14..15] ancho (u16)              [16..17] alto (u16)
+    ///   [18..19] fotogramas por segundo   [20..23] bitrate en kbps (u32)
+    /// </summary>
+    public static byte[] CreateCameraHello(VideoStreamFormat format)
+    {
+        var b = new byte[CameraHelloSize];
+        "PCSP"u8.CopyTo(b);
+        b[4] = CameraVersion;
+        b[7] = CameraFunctionCode;
+        b[12] = (byte)format.Codec;
+        BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(14), (ushort)format.Width);
+        BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(16), (ushort)format.Height);
+        BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(18), (ushort)format.Fps);
+        BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(20), (uint)format.BitrateKbps);
+        return b;
+    }
+
+    /// <summary>
+    /// ¿Los primeros 12 bytes de un saludo son la cabecera de un saludo de cámara? El servidor lee 12 bytes primero y,
+    /// si es de cámara, lee los 12 de vídeo que faltan.
+    /// </summary>
+    public static bool IsCameraHelloPrefix(ReadOnlySpan<byte> first12) =>
+        first12.Length >= HelloSize && first12[..4].SequenceEqual("PCSP"u8)
+        && first12[4] == CameraVersion && first12[7] == CameraFunctionCode;
+
+    /// <summary>Interpreta el saludo de cámara completo. Estricto: audio a 0, reservado a 0, rangos sensatos, medidas pares.</summary>
+    public static bool TryReadCameraHello(ReadOnlySpan<byte> data, out VideoStreamFormat format)
+    {
+        format = default;
+        if (data.Length < CameraHelloSize || !IsCameraHelloPrefix(data)) return false;
+        if (data[5] != 0 || data[6] != 0 || BinaryPrimitives.ReadUInt32LittleEndian(data[8..]) != 0) return false;
+        if (!Enum.IsDefined((VideoCodec)data[12]) || data[13] != 0) return false;
+        int width = BinaryPrimitives.ReadUInt16LittleEndian(data[14..]);
+        int height = BinaryPrimitives.ReadUInt16LittleEndian(data[16..]);
+        int fps = BinaryPrimitives.ReadUInt16LittleEndian(data[18..]);
+        uint bitrate = BinaryPrimitives.ReadUInt32LittleEndian(data[20..]);
+        if (width is < MinVideoSide or > MaxVideoWidth || height is < MinVideoSide or > MaxVideoHeight) return false;
+        if ((width & 1) != 0 || (height & 1) != 0) return false;
+        if (fps is < MinFps or > MaxFps || bitrate is < MinBitrateKbps or > MaxBitrateKbps) return false;
+        format = new VideoStreamFormat((VideoCodec)data[12], width, height, fps, (int)bitrate);
+        return true;
+    }
+
+    /// <summary>Cabecera de un paquete de VÍDEO (longitud 1..<see cref="MaxVideoPayloadBytes"/>); mismo formato de 12 bytes.</summary>
+    public static bool TryParseVideoPacketHeader(ReadOnlySpan<byte> data, out PacketHeader header) =>
+        TryParseHeader(data, MaxVideoPayloadBytes, out header);
+
+    public static byte[] CreateKeyframeRequest() => new[] { KeyframeRequestMarker };
+
+    public static bool TryParseKeyframeRequest(ReadOnlySpan<byte> data) =>
+        data.Length >= KeyframeRequestSize && data[0] == KeyframeRequestMarker;
+
+    /// <summary>
+    /// ¿Este fotograma H.264 (Annex B) es un fotograma clave (IDR)? Decide la primera NAL de imagen: tipo 5 = sí,
+    /// tipo 1 = no. SPS, PPS, SEI y delimitadores (7, 8, 6, 9) se saltan. Sin NAL de imagen = no.
+    /// </summary>
+    public static bool IsH264Keyframe(ReadOnlySpan<byte> annexB)
+    {
+        for (int i = 0; i + 3 < annexB.Length; i++)
+        {
+            if (annexB[i] != 0 || annexB[i + 1] != 0 || annexB[i + 2] != 1) continue;
+            int nalType = annexB[i + 3] & 0x1F;
+            if (nalType == 5) return true;
+            if (nalType == 1) return false;
+            i += 2; // pasa el código de inicio (un 00 00 01 de 3 bytes o el final de uno de 4)
+        }
+        return false;
+    }
 
     public static void WritePing(Span<byte> dst, Ping ping)
     {
