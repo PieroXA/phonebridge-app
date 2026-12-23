@@ -36,7 +36,7 @@ compilarlas desde sus fuentes (ambas MIT) dentro del flujo, o quitarlas.
 |---|---|---|---|
 | 1 | Licencia MIT y repositorio público | hecho | ✅ |
 | 2 | Política de firma pública ([`CODE_SIGNING_POLICY.md`](../CODE_SIGNING_POLICY.md)) | hecho | ✅ |
-| 3 | Flujo que publica los binarios sin firmar ([`build-unsigned.yml`](../.github/workflows/build-unsigned.yml)) | hecho | ✅ (ejecución en Actions por comprobar) |
+| 3 | Flujo que publica los binarios sin firmar ([`build-unsigned.yml`](../.github/workflows/build-unsigned.yml)) | hecho | ✅ (ejecutado en Actions el 2026-12-23: artefactos `unsigned-desktop` y `unsigned-camera-source`) |
 | 4 | Activar MFA en GitHub y en SignPath | usuario | pendiente |
 | 5 | Solicitar el proyecto en SignPath Foundation (espera de 1–2 semanas según un informe) | usuario | pendiente |
 | 6 | Instalar la app de SignPath en el repo y añadir al flujo la acción `signpath/github-action-submit-signing-request` con los identificadores (secretos del repo) | Claude, con los datos de SignPath | pendiente |
