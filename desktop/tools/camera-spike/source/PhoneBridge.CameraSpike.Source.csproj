@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
@@ -10,6 +10,6 @@
     <RootNamespace>PhoneBridge.CameraSpike</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="DirectN" Version="*" />
+    <PackageReference Include="DirectN" Version="1.18.0" />
   </ItemGroup>
 </Project>

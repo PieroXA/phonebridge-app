@@ -1,0 +1,38 @@
+# Compila y publica los binarios de Windows SIN FIRMAR como artefactos de la ejecución.
+# Es el paso previo a la firma de SignPath (ver docs/firma-de-codigo.md): SignPath firma un artefacto
+# producido por un flujo de GitHub Actions de este repositorio, nunca un archivo subido a mano.
+name: build-unsigned
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths: ['.github/workflows/build-unsigned.yml'] # solo para probar el propio flujo al cambiarlo
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Publicar la aplicación de escritorio
+        run: dotnet publish desktop/src/app/PhoneBridge.Desktop.csproj -c Release -r win-x64 --self-contained false -o out/desktop --nologo
+      - name: Publicar la fuente de la cámara virtual (estudio INI-03 / INI-07)
+        run: dotnet publish desktop/tools/camera-spike/source/PhoneBridge.CameraSpike.Source.csproj -c Release -r win-x64 --self-contained false -o out/camera-source --nologo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-desktop
+          path: out/desktop
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-camera-source
+          path: out/camera-source
+          if-no-files-found: error
