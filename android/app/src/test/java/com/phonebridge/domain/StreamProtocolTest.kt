@@ -130,6 +130,77 @@ class StreamProtocolTest {
         assertEquals(0xFFFFFFFFL, StreamProtocol.parsePongBody(big)!!.id) // sin signo
     }
 
+    // Bytes de referencia idénticos a los de las pruebas de C# (cámara, v4).
+    private val cameraGolden = bytes(
+        0x50, 0x43, 0x53, 0x50, 0x04, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, // "PCSP", v4, sin audio, función 2
+        0x01, 0x00, 0x80, 0x07, 0x38, 0x04, 0x1E, 0x00, 0x20, 0x4E, 0x00, 0x00, // H.264, 1920x1080, 30 fps, 20000 kbps
+    )
+    private val fullHd = VideoStreamFormat(VideoCodec.H264, 1920, 1080, 30, 20_000)
+
+    @Test fun cameraHelloMatchesTheGoldenBytesSharedWithTheWindowsSide() {
+        assertArrayEquals(cameraGolden, StreamProtocol.encodeCameraHello(fullHd))
+        assertEquals(fullHd, StreamProtocol.parseCameraHello(cameraGolden))
+    }
+
+    @Test fun cameraHelloIsNotAnAudioHelloSoTheAudioParserRejectsIt() {
+        assertNull(StreamProtocol.parseHello(cameraGolden))
+    }
+
+    @Test fun cameraHelloRejectsEveryInvalidField() {
+        // (índice del byte, valor) — mismos casos que la prueba de C#
+        val cases = listOf(
+            5 to 1, 6 to 16, 8 to 1, 12 to 0, 12 to 2, 13 to 1, 14 to 0x81, 16 to 0x39, 18 to 0, 19 to 0x01,
+        )
+        for ((index, value) in cases) {
+            val copy = cameraGolden.copyOf().also { it[index] = value.toByte() }
+            assertNull("byte $index = $value", StreamProtocol.parseCameraHello(copy))
+        }
+    }
+
+    @Test fun cameraHelloRejectsTruncationBadMagicAndOutOfRangeSizes() {
+        assertNull(StreamProtocol.parseCameraHello(cameraGolden.copyOf(23)))
+        assertNull(StreamProtocol.parseCameraHello(cameraGolden.copyOf().also { it[0] = 'X'.code.toByte() }))
+        assertNull(StreamProtocol.parseCameraHello(StreamProtocol.encodeCameraHello(fullHd.copy(width = 8))))
+        assertNull(StreamProtocol.parseCameraHello(StreamProtocol.encodeCameraHello(fullHd.copy(width = 7682))))
+        assertNull(StreamProtocol.parseCameraHello(StreamProtocol.encodeCameraHello(fullHd.copy(bitrateKbps = 50))))
+        assertNull(StreamProtocol.parseCameraHello(StreamProtocol.encodeCameraHello(fullHd.copy(bitrateKbps = 300_000))))
+        val uhd = fullHd.copy(width = 3840, height = 2160, fps = 60)
+        assertEquals(uhd, StreamProtocol.parseCameraHello(StreamProtocol.encodeCameraHello(uhd)))
+    }
+
+    @Test fun videoHeaderAllowsKeyframesBeyondTheAudioLimit() {
+        val big = header(200_000, 7, 1234)
+        assertEquals(PacketHeader(200_000, 7, 1234), StreamProtocol.parseVideoHeader(big))
+        assertNull(StreamProtocol.parseHeader(big)) // el audio sigue limitado a 64 KiB
+        assertNotNull(StreamProtocol.parseVideoHeader(header(StreamProtocol.MAX_VIDEO_PAYLOAD_BYTES, 0, 0)))
+        assertNull(StreamProtocol.parseVideoHeader(header(StreamProtocol.MAX_VIDEO_PAYLOAD_BYTES + 1, 0, 0)))
+        assertNull(StreamProtocol.parseVideoHeader(header(0, 0, 0)))
+        assertNull(StreamProtocol.parseVideoHeader(header(-1, 0, 0))) // 4 GB sin signo
+        assertArrayEquals(header(200_000, 7, 1234), StreamProtocol.encodeVideoHeader(200_000, 7, 1234))
+    }
+
+    @Test fun keyframeRequestIsOneByteKAndRejectsOthers() {
+        assertTrue(StreamProtocol.parseKeyframeRequest(bytes(0x4B)))
+        assertFalse(StreamProtocol.parseKeyframeRequest(bytes(0x50))) // un ping no es una petición
+        assertFalse(StreamProtocol.parseKeyframeRequest(ByteArray(0)))
+    }
+
+    @Test fun isH264KeyframeDetectsIdrAndRejectsOtherFrames() {
+        val sps = bytes(0, 0, 0, 1, 0x67, 0x42, 0x00, 0x1F)
+        val pps = bytes(0, 0, 0, 1, 0x68, 0xCE)
+        val idr = bytes(0, 0, 1, 0x65, 0x88, 0x84)
+        val delta = bytes(0, 0, 0, 1, 0x41, 0x9A, 0x24)
+        val sei = bytes(0, 0, 1, 0x06, 0x05, 0x01)
+
+        assertTrue(StreamProtocol.isH264Keyframe(sps + pps + idr)) // SPS+PPS+IDR
+        assertTrue(StreamProtocol.isH264Keyframe(sei + idr))       // SEI delante
+        assertFalse(StreamProtocol.isH264Keyframe(delta))          // control negativo: fotograma P
+        assertFalse(StreamProtocol.isH264Keyframe(sps + pps))      // solo parámetros
+        assertFalse(StreamProtocol.isH264Keyframe(ByteArray(0)))
+        assertFalse(StreamProtocol.isH264Keyframe(bytes(0x65, 0x88, 0x84))) // sin código de inicio
+        assertFalse(StreamProtocol.isH264Keyframe(delta + bytes(0x65, 0x65))) // 0x65 dentro de los datos
+    }
+
     @Test fun elapsedMsSurvivesThe32BitWrap() {
         assertEquals(20L, StreamProtocol.elapsedMs(10, 0xFFFFFFF6L)) // 10 ms hasta el 0 + 10 ms después
         assertEquals(80L, StreamProtocol.elapsedMs(1080, 1000))
